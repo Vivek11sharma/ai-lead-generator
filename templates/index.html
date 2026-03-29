@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Lead Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #e0f2f1 0%, #f1f8e9 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: #00897b;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        h1 {
+            color: #00897b;
+            font-size: 2.5rem;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: #546e7a;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 50px;
+            position: relative;
+            align-items: center;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: #e0e0e0;
+            z-index: 0;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #9e9e9e;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+
+        .step.completed .step-circle {
+            background: #00897b;
+            border-color: #00897b;
+            color: white;
+        }
+
+        .step.active .step-circle {
+            border-color: #00897b;
+            color: #00897b;
+            border-width: 3px;
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            color: #9e9e9e;
+            text-align: center;
+        }
+
+        .step.active .step-label {
+            color: #00897b;
+            font-weight: 600;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: #212121;
+            margin-bottom: 10px;
+        }
+
+        .section-description {
+            color: #757575;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-card {
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: white;
+        }
+
+        .option-card:hover {
+            border-color: #00897b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 137, 123, 0.1);
+        }
+
+        .option-card.selected {
+            border-color: #00897b;
+            background: #e0f2f1;
+        }
+
+        .option-icon {
+            font-size: 1.5rem;
+            color: #00897b;
+        }
+
+        .option-text {
+            font-weight: 500;
+            color: #212121;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #424242;
+            font-weight: 500;
+        }
+
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #00897b;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .slider-container {
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .slider-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            color: #424242;
+        }
+
+        .slider-value {
+            font-size: 1.3rem;
+            color: #00897b;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #00897b;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #00897b;
+            cursor: pointer;
+            border: none;
+        }
+
+        .slider-help {
+            color: #757575;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .quantity-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .quantity-btn {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            font-size: 1.3rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #424242;
+        }
+
+        .quantity-btn:hover {
+            border-color: #00897b;
+            transform: translateY(-2px);
+        }
+
+        .quantity-btn.selected {
+            border-color: #00897b;
+            background: #e0f2f1;
+            color: #00897b;
+        }
+
+        .quality-options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .quality-card {
+            padding: 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quality-card:hover {
+            border-color: #00897b;
+            transform: translateY(-2px);
+        }
+
+        .quality-card.selected {
+            border-color: #00897b;
+            background: #e0f2f1;
+        }
+
+        .quality-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #212121;
+        }
+
+        .quality-icon {
+            font-size: 1.5rem;
+        }
+
+        .quality-description {
+            color: #757575;
+            margin-left: 36px;
+        }
+
+        .format-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .format-card {
+            padding: 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .format-card:hover {
+            border-color: #00897b;
+            transform: translateY(-2px);
+        }
+
+        .format-card.selected {
+            border-color: #00897b;
+            background: #e0f2f1;
+        }
+
+        .format-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .format-name {
+            font-weight: 600;
+            color: #212121;
+        }
+
+        .example-box {
+            background: #e0f2f1;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #00897b;
+        }
+
+        .example-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #00897b;
+        }
+
+        .example-list {
+            list-style: none;
+        }
+
+        .example-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #424242;
+        }
+
+        .example-list li::before {
+            content: '•';
+            position: absolute;
+            left: 8px;
+            color: #00897b;
+            font-weight: bold;
+        }
+
+        .review-section {
+            background: #e0f2f1;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        .review-item {
+            margin-bottom: 25px;
+        }
+
+        .review-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #00897b;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .review-value {
+            color: #212121;
+            font-size: 1.1rem;
+            margin-left: 30px;
+        }
+
+        .review-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-left: 30px;
+            margin-top: 10px;
+        }
+
+        .pill {
+            padding: 8px 16px;
+            background: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #424242;
+            border: 1px solid #e0e0e0;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back {
+            background: white;
+            color: #424242;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-back:hover {
+            background: #f5f5f5;
+        }
+
+        .btn-next {
+            background: #00897b;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #00695c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 137, 123, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .checkbox-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:hover {
+            border-color: #00897b;
+        }
+
+        .checkbox-item.checked {
+            border-color: #00897b;
+            background: #e0f2f1;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #00897b;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #757575;
+            margin: 25px 0 15px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .custom-column {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .custom-column input {
+            flex: 1;
+        }
+
+        .btn-add {
+            padding: 14px 24px;
+            background: #00897b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-add:hover {
+            background: #00695c;
+        }
+
+        @media (max-width: 768px) {
+            .form-card {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .progress-steps {
+                overflow-x: auto;
+                justify-content: flex-start;
+                gap: 20px;
+                padding: 10px 0;
+            }
+
+            .step-label {
+                font-size: 0.75rem;
+            }
+
+            .options-grid, .format-options, .checkbox-list {
+                grid-template-columns: 1fr;
+            }
+
+            .quantity-buttons {
+                flex-wrap: wrap;
+            }
+
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            /* Add these styles to your existing CSS in index.html */
+
+            /* Loading Overlay Styles */
+            #loading-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                backdrop-filter: blur(5px);
+                animation: fadeIn 0.3s ease;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                }
+                to {
+                    opacity: 1;
+                }
+            }
+
+            .loader-container {
+                background: white;
+                padding: 40px;
+                border-radius: 20px;
+                text-align: center;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                animation: slideUp 0.4s ease;
+            }
+
+            @keyframes slideUp {
+                from {
+                    transform: translateY(30px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateY(0);
+                    opacity: 1;
+                }
+            }
+
+            .spinner {
+                width: 60px;
+                height: 60px;
+                border: 5px solid #f3f3f3;
+                border-top: 5px solid #6366f1;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin: 0 auto 20px;
+            }
+
+            @keyframes spin {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .loader-title {
+                margin: 0 0 10px;
+                color: #333;
+                font-size: 1.4rem;
+            }
+
+            .loader-subtitle {
+                margin: 0;
+                color: #666;
+                font-size: 1rem;
+            }
+
+            /* Enhanced button states */
+            .btn-next:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+            .btn-next.loading {
+                position: relative;
+                color: transparent;
+            }
+
+            .btn-next.loading::after {
+                content: "";
+                position: absolute;
+                width: 20px;
+                height: 20px;
+                top: 50%;
+                left: 50%;
+                margin-left: -10px;
+                margin-top: -10px;
+                border: 3px solid #ffffff;
+                border-radius: 50%;
+                border-top-color: transparent;
+                animation: spin 0.8s linear infinite;
+            }
+
+            /* Pulse animation for final submit button */
+            @keyframes pulse {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+                }
+                70% {
+                    box-shadow: 0 0 0 15px rgba(102, 126, 234, 0);
+                }
+                100% {
+                    box-shadow: 0 0 0 0 rgba(102, 126, 234, 0);
+                }
+            }
+
+            .btn-next[data-final="true"] {
+                animation: pulse 2s infinite;
+            }
+
+            /* Success checkmark animation */
+            @keyframes checkmark {
+                0% {
+                    transform: scale(0) rotate(0deg);
+                    opacity: 0;
+                }
+                50% {
+                    transform: scale(1.2) rotate(10deg);
+                    opacity: 1;
+                }
+                100% {
+                    transform: scale(1) rotate(0deg);
+                    opacity: 1;
+                }
+            }
+
+            .success-checkmark {
+                display: inline-block;
+                animation: checkmark 0.5s ease;
+            }
+
+            /* Responsive adjustments */
+            @media (max-width: 768px) {
+                .loader-container {
+                    padding: 30px 20px;
+                    margin: 0 20px;
+                }
+                
+                .loader-title {
+                    font-size: 1.2rem;
+                }
+                
+                .loader-subtitle {
+                    font-size: 0.9rem;
+                }
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <div class="logo">🧠</div>
+                <h1>AI Lead Generator</h1>
+            </div>
+            <p class="subtitle">Generate high-quality leads tailored to your business needs</p>
+        </div>
+
+        <div class="form-card">
+            <div class="progress-steps">
+                <div class="step completed" data-step="1">
+                    <div class="step-circle">✓</div>
+                    <div class="step-label">Industry</div>
+                </div>
+                <div class="step active" data-step="2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Lead Type</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Location</div>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Data</div>
+                </div>
+                <div class="step" data-step="5">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">Quantity</div>
+                </div>
+                <div class="step" data-step="6">
+                    <div class="step-circle">6</div>
+                    <div class="step-label">Instructions</div>
+                </div>
+                <div class="step" data-step="7">
+                    <div class="step-circle">7</div>
+                    <div class="step-label">Review</div>
+                </div>
+            </div>
+
+            <!-- Step 1: Industry -->
+            <!-- Step 1: Industry -->
+            <div class="form-section active" data-section="1">
+            <h2>Select Your Industry</h2>
+            <p class="section-description">Choose the industry you're targeting</p>
+
+            <!-- Predefined main industries -->
+            <div class="options-grid" id="industryOptions">
+                <div class="option-card" data-value="investment-management">
+                <span class="option-icon">📈</span>
+                <span class="option-text">Investment Management</span>
+                </div>
+                <div class="option-card" data-value="real-estate">
+                <span class="option-icon">🏢</span>
+                <span class="option-text">Real Estate</span>
+                </div>
+                <div class="option-card" data-value="technology">
+                <span class="option-icon">💻</span>
+                <span class="option-text">Technology</span>
+                </div>
+                <div class="option-card" data-value="healthcare">
+                <span class="option-icon">🏥</span>
+                <span class="option-text">Healthcare</span>
+                </div>
+                <div class="option-card" data-value="retail">
+                <span class="option-icon">🛍️</span>
+                <span class="option-text">Retail</span>
+                </div>
+                <div class="option-card" data-value="manufacturing">
+                <span class="option-icon">🏭</span>
+                <span class="option-text">Manufacturing</span>
+                </div>
+            </div>
+
+            <!-- Dropdown for other industries -->
+            <div class="form-group" style="margin-top: 25px;">
+                <label for="industryDropdown">Or Choose Another Industry</label>
+                <select id="industryDropdown">
+                <option value="">-- Select Industry --</option>
+                <option value="Accounting & Bookkeeping">Accounting & Bookkeeping</option>
+                <option value="Advertising & Media">Advertising & Media</option>
+                <option value="Agriculture & Farming">Agriculture & Farming</option>
+                <option value="Airlines & Aviation">Airlines & Aviation</option>
+                <option value="Alternative Medicine">Alternative Medicine</option>
+                <option value="Architecture & Planning">Architecture & Planning</option>
+                <option value="Arts & Crafts">Arts & Crafts</option>
+                <option value="Automotive">Automotive</option>
+                <option value="Banking">Banking</option>
+                <option value="Beauty & Cosmetics">Beauty & Cosmetics</option>
+                <option value="Biotechnology">Biotechnology</option>
+                <option value="Broadcasting">Broadcasting</option>
+                <option value="Building Materials">Building Materials</option>
+                <option value="Business Consulting">Business Consulting</option>
+                <option value="Catering">Catering</option>
+                <option value="Chemicals">Chemicals</option>
+                <option value="Childcare">Childcare</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Cleaning Services">Cleaning Services</option>
+                <option value="Commercial Real Estate">Commercial Real Estate</option>
+                <option value="Computer Hardware">Computer Hardware</option>
+                <option value="Computer Software">Computer Software</option>
+                <option value="Construction">Construction</option>
+                <option value="Consumer Electronics">Consumer Electronics</option>
+                <option value="Consumer Goods">Consumer Goods</option>
+                <option value="Cybersecurity">Cybersecurity</option>
+                <option value="Dentistry">Dentistry</option>
+                <option value="Design">Design</option>
+                <option value="E-commerce">E-commerce</option>
+                <option value="E-learning">E-learning</option>
+                <option value="Education">Education</option>
+                <option value="Electrical & Electronics">Electrical & Electronics</option>
+                <option value="Energy & Utilities">Energy & Utilities</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Environmental Services">Environmental Services</option>
+                <option value="Event Planning">Event Planning</option>
+                <option value="Fashion & Apparel">Fashion & Apparel</option>
+                <option value="Financial Services">Financial Services</option>
+                <option value="Fintech">Fintech</option>
+                <option value="Fitness & Wellness">Fitness & Wellness</option>
+                <option value="Food & Beverage">Food & Beverage</option>
+                <option value="Freight & Logistics">Freight & Logistics</option>
+                <option value="Fundraising">Fundraising</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Government">Government</option>
+                <option value="Graphic Design">Graphic Design</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Higher Education">Higher Education</option>
+                <option value="Hospitality">Hospitality</option>
+                <option value="Human Resources">Human Resources</option>
+                <option value="Import & Export">Import & Export</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Insurance">Insurance</option>
+                <option value="Interior Design">Interior Design</option>
+                <option value="Investment Management">Investment Management</option>
+                <option value="Jewelry">Jewelry</option>
+                <option value="Law Firms">Law Firms</option>
+                <option value="Legal Services">Legal Services</option>
+                <option value="Leisure & Travel">Leisure & Travel</option>
+                <option value="Libraries">Libraries</option>
+                <option value="Luxury Goods">Luxury Goods</option>
+                <option value="Management Consulting">Management Consulting</option>
+                <option value="Manufacturing">Manufacturing</option>
+                <option value="Maritime">Maritime</option>
+                <option value="Market Research">Market Research</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Media Production">Media Production</option>
+                <option value="Medical Devices">Medical Devices</option>
+                <option value="Mental Health">Mental Health</option>
+                <option value="Mining">Mining</option>
+                <option value="Mobile Apps">Mobile Apps</option>
+                <option value="Music">Music</option>
+                <option value="Nanotechnology">Nanotechnology</option>
+                <option value="Non-profit">Non-profit</option>
+                <option value="Oil & Gas">Oil & Gas</option>
+                <option value="Online Publishing">Online Publishing</option>
+                <option value="Packaging">Packaging</option>
+                <option value="Pharmaceuticals">Pharmaceuticals</option>
+                <option value="Photography">Photography</option>
+                <option value="Plastics">Plastics</option>
+                <option value="Printing">Printing</option>
+                <option value="Professional Training">Professional Training</option>
+                <option value="Public Relations">Public Relations</option>
+                <option value="Publishing">Publishing</option>
+                <option value="Real Estate">Real Estate</option>
+                <option value="Recruitment">Recruitment</option>
+                <option value="Renewable Energy">Renewable Energy</option>
+                <option value="Research">Research</option>
+                <option value="Restaurants">Restaurants</option>
+                <option value="Retail">Retail</option>
+                <option value="Robotics">Robotics</option>
+                <option value="SaaS">SaaS</option>
+                <option value="Security Services">Security Services</option>
+                <option value="Semiconductors">Semiconductors</option>
+                <option value="Social Media">Social Media</option>
+                <option value="Solar Energy">Solar Energy</option>
+                <option value="Sports">Sports</option>
+                <option value="Staffing">Staffing</option>
+                <option value="Startups">Startups</option>
+                <option value="Telecommunications">Telecommunications</option>
+                <option value="Textiles">Textiles</option>
+                <option value="Transportation">Transportation</option>
+                <option value="Veterinary">Veterinary</option>
+                <option value="Video Production">Video Production</option>
+                <option value="Virtual Reality">Virtual Reality</option>
+                <option value="Warehousing">Warehousing</option>
+                <option value="Web Development">Web Development</option>
+                <option value="Wholesale">Wholesale</option>
+                <option value="Wine & Spirits">Wine & Spirits</option>
+                <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <!-- Custom industry input -->
+            <div id="customIndustryGroup" class="form-group" style="margin-top: 20px; display: none;">
+                <label for="customIndustry">Specify Your Industry</label>
+                <input type="text" id="customIndustry" placeholder="Enter your industry name...">
+            </div>
+            </div>
+
+
+            <!-- Step 2: Lead Type -->
+            <!-- Step 2: Lead Type -->
+            <div class="form-section" data-section="2">
+            <h2>Select Your Lead Type</h2>
+            <p class="section-description">Choose the kind of leads you want</p>
+
+            <div class="options-grid" id="leadTypeOptions">
+                <div class="option-card" data-value="b2b">
+                <span class="option-icon">🏢</span>
+                <span class="option-text">B2B (Business to Business)</span>
+                </div>
+                <div class="option-card" data-value="b2c">
+                <span class="option-icon">👥</span>
+                <span class="option-text">B2C (Business to Consumer)</span>
+                </div>
+                <div class="option-card" data-value="freelancers">
+                <span class="option-icon">💼</span>
+                <span class="option-text">Freelancers</span>
+                </div>
+                <div class="option-card" data-value="agencies">
+                <span class="option-icon">🏢</span>
+                <span class="option-text">Agencies</span>
+                </div>
+                <div class="option-card" data-value="investors">
+                <span class="option-icon">💰</span>
+                <span class="option-text">Investors</span>
+                </div>
+                <div class="option-card" data-value="other">
+                <span class="option-icon">❓</span>
+                <span class="option-text">Other</span>
+                </div>
+            </div>
+
+            <!-- Optional input (default visible when non-"other" selected) -->
+            <div id="leadTypeDetailGroup" class="form-group" style="margin-top: 25px; display: none;">
+                <label for="leadTypeDetail">What kind of person or company are you looking for? (Optional)</label>
+                <input type="text" id="leadTypeDetail" placeholder="e.g., IT company owners, real estate brokers, etc.">
+            </div>
+
+            <!-- Custom input for 'Other' -->
+            <div id="customLeadTypeGroup" class="form-group" style="margin-top: 25px; display: none;">
+                <label for="customLeadType">Describe Your Lead Type *</label>
+                <input type="text" id="customLeadType" placeholder="Enter your specific lead type...">
+            </div>
+            </div>
+
+
+            <!-- Step 3: Location -->
+            <div class="form-section" data-section="3">
+                <h2>Target Region</h2>
+                <p class="section-description">Define where to search for leads</p>
+                
+                <div class="form-group">
+                    <label for="country">Country</label>
+                    <select id="country">
+                        <option value="United States">United States</option>
+                        <option value="Canada">Canada</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                        <option value="Australia">Australia</option>
+                        <option value="Germany">Germany</option>
+                        <option value="France">France</option>
+                        <option value="India">India</option>
+                        <option value="Japan">Japan</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>📍 Search Radius (Optional)</span>
+                        <span class="slider-value"><span id="radiusValue">120</span> km</span>
+                    </div>
+                    <input type="range" id="searchRadius" min="10" max="500" value="120" step="10">
+                    <div class="slider-help">Search within <span id="radiusText">120</span> km of the specified location</div>
+                </div>
+            </div>
+
+            <!-- Step 4: Data Columns -->
+            <div class="form-section" data-section="4">
+                <h2>Lead Data Columns</h2>
+                <p class="section-description">Choose what information you want to collect</p>
+                
+                <div class="section-title">Default Columns (Always Included)</div>
+                <div class="checkbox-list" id="defaultColumns">
+                    <div class="checkbox-item checked">
+                        <input type="checkbox" checked disabled>
+                        <label>Company / Person Name</label>
+                    </div>
+                    <div class="checkbox-item checked">
+                        <input type="checkbox" checked disabled>
+                        <label>Email</label>
+                    </div>
+                    <div class="checkbox-item checked">
+                        <input type="checkbox" checked disabled>
+                        <label>Website</label>
+                    </div>
+                    <div class="checkbox-item checked">
+                        <input type="checkbox" checked disabled>
+                        <label>Phone Number</label>
+                    </div>
+                    <div class="checkbox-item checked">
+                        <input type="checkbox" checked disabled>
+                        <label>Address - Country</label>
+                    </div>
+                    <div class="checkbox-item checked">
+                        <input type="checkbox" checked disabled>
+                        <label>Address - Region</label>
+                    </div>
+                    <div class="checkbox-item checked">
+                        <input type="checkbox" checked disabled>
+                        <label>Address - Line</label>
+                    </div>
+                    <div class="checkbox-item checked">
+                        <input type="checkbox" checked disabled>
+                        <label>Address - Postcode</label>
+                    </div>
+                    <div class="checkbox-item checked">
+                        <input type="checkbox" checked disabled>
+                        <label>Address - Code</label>
+                    </div>
+                </div>
+
+                <div class="section-title">Optional Add-ons</div>
+                <div class="checkbox-list" id="optionalColumns">
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="short-description">
+                        <label>Short Description / Business Type</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="linkedin">
+                        <label>LinkedIn URL</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="instagram">
+                        <label>Instagram URL</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="facebook">
+                        <label>Facebook URL</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="industry-category">
+                        <label>Industry Category</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="opening-hours">
+                        <label>Opening Hours</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="owner">
+                        <label>Owner / Key Contact Name</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="years">
+                        <label>Years in Business</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="employee-count">
+                        <label>Employee Count</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="revenue">
+                        <label>Revenue Range</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="rating">
+                        <label>Reviews / Rating</label>
+                    </div>
+                </div>
+
+                <div class="section-title">Custom Columns</div>
+                <div class="custom-column">
+                    <input type="text" id="customColumn" placeholder="Add your own column...">
+                    <button class="btn-add" onclick="addCustomColumn()">+ Add</button>
+                </div>
+                <div id="customColumnsList" style="margin-top: 15px;"></div>
+            </div>
+
+            <!-- Step 5: Quantity & Quality -->
+            <div class="form-section" data-section="5">
+                <h2>Quantity & Quality</h2>
+                <p class="section-description">Define how much data and what level of detail you need</p>
+                
+                <div class="form-group">
+                    <label>Number of Leads</label>
+                    <div class="quantity-buttons">
+                        <button class="quantity-btn" data-value="50">50</button>
+                        <button class="quantity-btn" data-value="100">100</button>
+                        <button class="quantity-btn" data-value="200">200</button>
+                        <button class="quantity-btn" data-value="500">500</button>
+                        <button class="quantity-btn" data-value="1000">1000</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Lead Quality Preference</label>
+                    <div class="quality-options">
+                        <div class="quality-card" data-value="verified">
+                            <div class="quality-title">
+                                <span class="quality-icon">🛡️</span>
+                                <span>Verified & Detailed</span>
+                            </div>
+                            <div class="quality-description">Slower processing, higher accuracy and completeness</div>
+                        </div>
+                        <div class="quality-card" data-value="fast">
+                            <div class="quality-title">
+                                <span class="quality-icon">⚡</span>
+                                <span>Fast & Broad</span>
+                            </div>
+                            <div class="quality-description">Quick results, more data points, less verification</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Delivery Format</label>
+                    <div class="format-options">
+                        <div class="format-card" data-value="csv">
+                            <div class="format-icon">📄</div>
+                            <div class="format-name">CSV File</div>
+                        </div>
+                        <div class="format-card" data-value="excel">
+                            <div class="format-icon">📊</div>
+                            <div class="format-name">Excel File</div>
+                        </div>
+                        <div class="format-card" data-value="sheets">
+                            <div class="format-icon">🔗</div>
+                            <div class="format-name">Google Sheet</div>
+                        </div>
+                        <div class="format-card" data-value="monday">
+                            <div class="format-icon">📰</div>
+                            <div class="format-name">Monday.com</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 6: AI Instructions -->
+            <div class="form-section" data-section="6">
+                <h2>AI Instructions</h2>
+                <p class="section-description">Add custom criteria to refine your lead search</p>
+                
+                <div class="form-group">
+                    <label for="aiInstructions">Describe Your Ideal Leads (Optional)</label>
+                    <textarea id="aiInstructions" placeholder="Leads can be reliable and verified."></textarea>
+                </div>
+
+                <div class="example-box">
+                    <div class="example-title">
+                        <span>💡</span>
+                        <span>Example Instructions</span>
+                    </div>
+                    <ul class="example-list">
+                        <li>Only include restaurants with vegan menus</li>
+                        <li>Target startup CEOs in Bangkok</li>
+                        <li>Focus on luxury hotels with 4+ star ratings</li>
+                        <li>Businesses that have been operating for less than 2 years</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Step 7: Review & Submit -->
+            <div class="form-section" data-section="7">
+                <h2>Review & Submit</h2>
+                <p class="section-description">Confirm your lead generation request details</p>
+                
+                <div class="review-section">
+                    <div class="review-item">
+                        <div class="review-label">
+                            <span>⊙</span>
+                            <span>Industry</span>
+                        </div>
+                        <div class="review-value" id="reviewIndustry">-</div>
+                    </div>
+
+                    <div class="review-item">
+                        <div class="review-label">
+                            <span>⊙</span>
+                            <span>Lead Type</span>
+                        </div>
+                        <div class="review-value" id="reviewLeadType">-</div>
+                    </div>
+
+                    <div class="review-item">
+                        <div class="review-label">
+                            <span>⊙</span>
+                            <span>Location</span>
+                        </div>
+                        <div class="review-value" id="reviewLocation">-</div>
+                        <div class="review-value" id="reviewRadius" style="margin-left: 30px; font-size: 0.95rem; color: #757575;"></div>
+                    </div>
+
+                    <div class="review-item">
+                        <div class="review-label">
+                            <span>⊙</span>
+                            <span>Data Columns</span>
+                        </div>
+                        <div class="review-pills" id="reviewColumns"></div>
+                    </div>
+
+                    <div class="review-item">
+                        <div class="review-label">
+                            <span>⊙</span>
+                            <span>Quantity</span>
+                        </div>
+                        <div class="review-value" id="reviewQuantity">-</div>
+                    </div>
+
+                    <div class="review-item">
+                        <div class="review-label">
+                            <span>⊙</span>
+                            <span>Quality</span>
+                        </div>
+                        <div class="review-value" id="reviewQuality">-</div>
+                    </div>
+
+                    <div class="review-item">
+                        <div class="review-label">
+                            <span>⊙</span>
+                            <span>Format</span>
+                        </div>
+                        <div class="review-value" id="reviewFormat">-</div>
+                    </div>
+
+                    <div class="review-item" id="reviewInstructionsItem" style="display: none;">
+                        <div class="review-label">
+                            <span>⊙</span>
+                            <span>Custom Instructions</span>
+                        </div>
+                        <div class="review-value" id="reviewInstructions">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn btn-back" onclick="previousStep()" id="backBtn">
+                    <span>←</span>
+                    <span>Back</span>
+                </button>
+                <button class="btn btn-next" onclick="nextStep()" id="nextBtn">
+                    <span id="nextBtnText">Next</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+let currentStep = 1;
+const formData = {
+    industry: '',
+    industrySource: '',
+    leadType: '',
+    leadTypeDetail: '',
+    country: 'United States',
+    searchRadius: 120,
+    dataColumns: {
+        default: ['company-name', 'email', 'website', 'phone', 'address-country', 'address-region', 'address-line', 'address-postcode', 'address-code'],
+        optional: [],
+        custom: []
+    },
+    quantity: '',
+    quality: '',
+    format: '',
+    aiInstructions: ''
+};
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    updateProgressBar();
+    setupEventListeners();
+    loadProgress();
+});
+
+function setupEventListeners() {
+    // Industry card selection
+    document.querySelectorAll('#industryOptions .option-card').forEach(card => {
+        card.addEventListener('click', function() {
+            formData.industry = this.querySelector('.option-text').textContent;
+            formData.industrySource = 'card';
+            
+            document.getElementById('industryDropdown').value = '';
+            document.getElementById('customIndustry').value = '';
+            document.getElementById('customIndustryGroup').style.display = 'none';
+            
+            document.querySelectorAll('#industryOptions .option-card').forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+            
+            saveProgress();
+        });
+    });
+
+    // Industry dropdown
+    document.getElementById('industryDropdown').addEventListener('change', function () {
+        const selectedValue = this.value;
+        const customGroup = document.getElementById('customIndustryGroup');
+
+        document.querySelectorAll('#industryOptions .option-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+
+        if (selectedValue === "Other") {
+            customGroup.style.display = 'block';
+            formData.industry = '';
+            formData.industrySource = 'custom';
+        } else if (selectedValue) {
+            customGroup.style.display = 'none';
+            formData.industry = selectedValue;
+            formData.industrySource = 'dropdown';
+        }
+
+        saveProgress();
+    });
+
+    // Custom industry input
+    document.getElementById('customIndustry').addEventListener('input', function () {
+        formData.industry = this.value.trim();
+        formData.industrySource = 'custom';
+        saveProgress();
+    });
+
+    // Lead Type card selection
+    const leadTypeCards = document.querySelectorAll('[data-section="2"] .option-card');
+    const leadTypeDetailGroup = document.getElementById('leadTypeDetailGroup');
+    const customLeadTypeGroup = document.getElementById('customLeadTypeGroup');
+
+    leadTypeCards.forEach(card => {
+        card.addEventListener('click', function () {
+            const value = this.dataset.value;
+            formData.leadType = value;
+
+            leadTypeCards.forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+
+            if (value === 'other') {
+                customLeadTypeGroup.style.display = 'block';
+                leadTypeDetailGroup.style.display = 'none';
+                formData.leadTypeDetail = document.getElementById('customLeadType').value.trim();
+            } else {
+                customLeadTypeGroup.style.display = 'none';
+                leadTypeDetailGroup.style.display = 'block';
+                formData.leadTypeDetail = document.getElementById('leadTypeDetail').value.trim();
+            }
+
+            saveProgress();
+        });
+    });
+
+    document.getElementById('leadTypeDetail').addEventListener('input', function() {
+        formData.leadTypeDetail = this.value.trim();
+        saveProgress();
+    });
+
+    document.getElementById('customLeadType').addEventListener('input', function() {
+        formData.leadTypeDetail = this.value.trim();
+        saveProgress();
+    });
+
+    // Quantity buttons
+    document.querySelectorAll('.quantity-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            selectQuantity(this);
+        });
+    });
+
+    // Quality cards
+    document.querySelectorAll('.quality-card').forEach(card => {
+        card.addEventListener('click', function() {
+            selectQuality(this);
+        });
+    });
+
+    // Format cards
+    document.querySelectorAll('.format-card').forEach(card => {
+        card.addEventListener('click', function() {
+            selectFormat(this);
+        });
+    });
+
+    // Search radius slider
+    const radiusSlider = document.getElementById('searchRadius');
+    radiusSlider.addEventListener('input', function() {
+        const value = this.value;
+        document.getElementById('radiusValue').textContent = value;
+        document.getElementById('radiusText').textContent = value;
+        formData.searchRadius = parseInt(value);
+        saveProgress();
+    });
+
+    // Optional columns checkboxes
+    document.querySelectorAll('#optionalColumns .checkbox-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const checkbox = this.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            this.classList.toggle('checked');
+            updateOptionalColumns();
+        });
+    });
+
+    document.getElementById('country').addEventListener('change', function() {
+        formData.country = this.value;
+        saveProgress();
+    });
+
+    document.getElementById('aiInstructions').addEventListener('input', function() {
+        formData.aiInstructions = this.value;
+        saveProgress();
+    });
+}
+
+function selectQuantity(element) {
+    document.querySelectorAll('.quantity-btn').forEach(btn => {
+        btn.classList.remove('selected');
+    });
+    element.classList.add('selected');
+    formData.quantity = element.dataset.value;
+    saveProgress();
+}
+
+function selectQuality(element) {
+    document.querySelectorAll('.quality-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    element.classList.add('selected');
+    formData.quality = element.dataset.value;
+    saveProgress();
+}
+
+function selectFormat(element) {
+    document.querySelectorAll('.format-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    element.classList.add('selected');
+    formData.format = element.dataset.value;
+    saveProgress();
+}
+
+function updateOptionalColumns() {
+    const selected = [];
+    document.querySelectorAll('#optionalColumns input[type="checkbox"]:checked').forEach(checkbox => {
+        selected.push(checkbox.value);
+    });
+    formData.dataColumns.optional = selected;
+    saveProgress();
+}
+
+function addCustomColumn() {
+    const input = document.getElementById('customColumn');
+    const value = input.value.trim();
+    
+    if (value) {
+        formData.dataColumns.custom.push(value);
+        
+        const container = document.getElementById('customColumnsList');
+        const pill = document.createElement('span');
+        pill.className = 'pill';
+        pill.style.display = 'inline-flex';
+        pill.style.alignItems = 'center';
+        pill.style.gap = '8px';
+        pill.style.marginRight = '10px';
+        pill.style.marginBottom = '10px';
+        pill.innerHTML = `${value} <span style="cursor: pointer;" onclick="removeCustomColumn(this, '${value}')">✕</span>`;
+        container.appendChild(pill);
+        
+        input.value = '';
+        saveProgress();
+    }
+}
+
+function removeCustomColumn(element, value) {
+    const index = formData.dataColumns.custom.indexOf(value);
+    if (index > -1) {
+        formData.dataColumns.custom.splice(index, 1);
+    }
+    element.parentElement.remove();
+    saveProgress();
+}
+
+function updateProgressBar() {
+    document.querySelectorAll('.step').forEach((step, index) => {
+        const stepNum = index + 1;
+        step.classList.remove('active', 'completed');
+        
+        if (stepNum < currentStep) {
+            step.classList.add('completed');
+            step.querySelector('.step-circle').textContent = '✓';
+        } else if (stepNum === currentStep) {
+            step.classList.add('active');
+            step.querySelector('.step-circle').textContent = stepNum;
+        } else {
+            step.querySelector('.step-circle').textContent = stepNum;
+        }
+    });
+
+    document.getElementById('backBtn').style.display = currentStep === 1 ? 'none' : 'flex';
+    
+    if (currentStep === 7) {
+        document.getElementById('nextBtnText').textContent = '🧠 Generate My Leads with AI';
+        document.getElementById('nextBtn').querySelector('span:last-child').textContent = '';
+    } else {
+        document.getElementById('nextBtnText').textContent = 'Next';
+        document.getElementById('nextBtn').querySelector('span:last-child').textContent = '→';
+    }
+}
+
+function nextStep() {
+    if (!validateStep()) {
+        return;
+    }
+
+    if (currentStep === 7) {
+        submitForm();
+        return;
+    }
+
+    currentStep++;
+    showStep(currentStep);
+    updateProgressBar();
+    saveProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function previousStep() {
+    if (currentStep > 1) {
+        currentStep--;
+        showStep(currentStep);
+        updateProgressBar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+function showStep(step) {
+    document.querySelectorAll('.form-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    document.querySelector(`[data-section="${step}"]`).classList.add('active');
+
+    if (step === 7) {
+        updateReviewSection();
+    }
+}
+
+function validateStep() {
+    switch(currentStep) {
+        case 1:
+            if (!formData.industry) {
+                alert('Please select an industry');
+                return false;
+            }
+            break;
+        case 2:
+            if (!formData.leadType) {
+                alert('Please select a lead type');
+                return false;
+            }
+            if (formData.leadType === 'other' && !formData.leadTypeDetail) {
+                alert('Please describe your lead type');
+                return false;
+            }
+            break;
+        case 5:
+            if (!formData.quantity) {
+                alert('Please select the number of leads');
+                return false;
+            }
+            if (!formData.quality) {
+                alert('Please select lead quality preference');
+                return false;
+            }
+            if (!formData.format) {
+                alert('Please select a delivery format');
+                return false;
+            }
+            break;
+    }
+    return true;
+}
+
+function updateReviewSection() {
+    document.getElementById('reviewIndustry').textContent = formData.industry || '-';
+
+    const leadTypeMap = {
+        'b2b': 'B2B (Business to Business)',
+        'b2c': 'B2C (Business to Consumer)',
+        'freelancers': 'Freelancers',
+        'agencies': 'Agencies',
+        'investors': 'Investors',
+        'other': 'Other'
+    };
+    let leadTypeText = leadTypeMap[formData.leadType] || '-';
+    
+    if (formData.leadTypeDetail) {
+        leadTypeText += ` - ${formData.leadTypeDetail}`;
+    }
+    
+    document.getElementById('reviewLeadType').textContent = leadTypeText;
+    document.getElementById('reviewLocation').textContent = formData.country;
+    document.getElementById('reviewRadius').textContent = `Within ${formData.searchRadius} km radius`;
+
+    const columnsContainer = document.getElementById('reviewColumns');
+    columnsContainer.innerHTML = '';
+    
+    const defaultColumnLabels = [
+        'Company / Person Name', 'Email', 'Website', 'Phone Number',
+        'Address - Country', 'Address - Region', 'Address - Line',
+        'Address - Postcode', 'Address - Code'
+    ];
+
+    const optionalColumnLabels = formData.dataColumns.optional.map(val => {
+        const checkbox = document.querySelector(`#optionalColumns input[value="${val}"]`);
+        return checkbox?.parentElement.querySelector('label').textContent;
+    }).filter(Boolean);
+
+    const allColumns = [
+        ...defaultColumnLabels,
+        ...optionalColumnLabels,
+        ...formData.dataColumns.custom
+    ];
+
+    allColumns.forEach(col => {
+        const pill = document.createElement('span');
+        pill.className = 'pill';
+        pill.textContent = col;
+        columnsContainer.appendChild(pill);
+    });
+
+    document.getElementById('reviewQuantity').textContent = formData.quantity ? `${formData.quantity} Leads` : '-';
+
+    const qualityText = formData.quality === 'verified' ? 'Verified & Detailed' : formData.quality === 'fast' ? 'Fast & Broad' : '-';
+    document.getElementById('reviewQuality').textContent = qualityText;
+
+    const formatMap = {
+        'csv': 'CSV File',
+        'excel': 'Excel File',
+        'sheets': 'Google Sheet',
+        'monday': 'Monday.com'
+    };
+    document.getElementById('reviewFormat').textContent = formatMap[formData.format] || '-';
+
+    if (formData.aiInstructions) {
+        document.getElementById('reviewInstructionsItem').style.display = 'block';
+        document.getElementById('reviewInstructions').textContent = formData.aiInstructions;
+    } else {
+        document.getElementById('reviewInstructionsItem').style.display = 'none';
+    }
+}
+
+async function saveProgress() {
+    try {
+        await fetch('/save-progress', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ ...formData, currentStep })
+        });
+    } catch (error) {
+        console.error('Error saving progress:', error);
+    }
+}
+
+async function loadProgress() {
+    try {
+        const response = await fetch('/get-progress');
+        const data = await response.json();
+        
+        if (data.currentStep) {
+            Object.assign(formData, data);
+            currentStep = data.currentStep;
+            
+            // Restore all form states (keeping existing restore logic)
+            if (formData.industry) {
+                if (formData.industrySource === 'card') {
+                    const card = Array.from(document.querySelectorAll('#industryOptions .option-card'))
+                        .find(c => c.querySelector('.option-text').textContent === formData.industry);
+                    if (card) card.classList.add('selected');
+                } else if (formData.industrySource === 'dropdown') {
+                    document.getElementById('industryDropdown').value = formData.industry;
+                } else if (formData.industrySource === 'custom') {
+                    document.getElementById('industryDropdown').value = 'Other';
+                    document.getElementById('customIndustryGroup').style.display = 'block';
+                    document.getElementById('customIndustry').value = formData.industry;
+                }
+            }
+            
+            if (formData.leadType) {
+                const leadTypeCard = document.querySelector(`[data-section="2"] .option-card[data-value="${formData.leadType}"]`);
+                if (leadTypeCard) {
+                    leadTypeCard.classList.add('selected');
+                    
+                    if (formData.leadType === 'other') {
+                        document.getElementById('customLeadTypeGroup').style.display = 'block';
+                        document.getElementById('customLeadType').value = formData.leadTypeDetail || '';
+                    } else {
+                        document.getElementById('leadTypeDetailGroup').style.display = 'block';
+                        document.getElementById('leadTypeDetail').value = formData.leadTypeDetail || '';
+                    }
+                }
+            }
+            
+            if (formData.quantity) {
+                document.querySelector(`.quantity-btn[data-value="${formData.quantity}"]`)?.classList.add('selected');
+            }
+            
+            if (formData.quality) {
+                document.querySelector(`.quality-card[data-value="${formData.quality}"]`)?.classList.add('selected');
+            }
+            
+            if (formData.format) {
+                document.querySelector(`.format-card[data-value="${formData.format}"]`)?.classList.add('selected');
+            }
+            
+            if (formData.dataColumns.optional.length > 0) {
+                formData.dataColumns.optional.forEach(value => {
+                    const checkbox = document.querySelector(`#optionalColumns input[value="${value}"]`);
+                    if (checkbox) {
+                        checkbox.checked = true;
+                        checkbox.parentElement.classList.add('checked');
+                    }
+                });
+            }
+            
+            if (formData.dataColumns.custom.length > 0) {
+                const container = document.getElementById('customColumnsList');
+                formData.dataColumns.custom.forEach(value => {
+                    const pill = document.createElement('span');
+                    pill.className = 'pill';
+                    pill.style.display = 'inline-flex';
+                    pill.style.alignItems = 'center';
+                    pill.style.gap = '8px';
+                    pill.style.marginRight = '10px';
+                    pill.style.marginBottom = '10px';
+                    pill.innerHTML = `${value} <span style="cursor: pointer;" onclick="removeCustomColumn(this, '${value}')">✕</span>`;
+                    container.appendChild(pill);
+                });
+            }
+            
+            document.getElementById('aiInstructions').value = formData.aiInstructions || '';
+            document.getElementById('country').value = formData.country || 'United States';
+            document.getElementById('searchRadius').value = formData.searchRadius || 120;
+            document.getElementById('radiusValue').textContent = formData.searchRadius || 120;
+            document.getElementById('radiusText').textContent = formData.searchRadius || 120;
+            
+            showStep(currentStep);
+            updateProgressBar();
+        }
+    } catch (error) {
+        console.error('Error loading progress:', error);
+    }
+}
+
+function showLoader() {
+    const loader = document.createElement('div');
+    loader.id = 'loading-overlay';
+    loader.innerHTML = `
+        <div style="
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        ">
+            <div style="
+                background: white;
+                padding: 40px;
+                border-radius: 20px;
+                text-align: center;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            ">
+                <div style="
+                    width: 60px;
+                    height: 60px;
+                    border: 5px solid #f3f3f3;
+                    border-top: 5px solid #6366f1;
+                    border-radius: 50%;
+                    animation: spin 1s linear infinite;
+                    margin: 0 auto 20px;
+                "></div>
+                <h3 style="margin: 0 0 10px; color: #333;">🧠 Generating Your Leads...</h3>
+                <p style="margin: 0; color: #666;">This may take 15-30 seconds</p>
+            </div>
+        </div>
+        <style>
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        </style>
+    `;
+    document.body.appendChild(loader);
+}
+
+function hideLoader() {
+    const loader = document.getElementById('loading-overlay');
+    if (loader) {
+        loader.remove();
+    }
+}
+
+async function submitForm() {
+    showLoader();
+
+    try {
+        const response = await fetch('/submit-lead', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+        hideLoader();
+
+        if (result.success) {
+            // 🔥 Store generated leads in sessionStorage
+            sessionStorage.setItem('generatedLeads', JSON.stringify(result.leads));
+            window.location.href = '/results';
+        } else {
+            alert('❌ ' + (result.message || 'Failed to generate leads.'));
+        }
+    } catch (error) {
+        hideLoader();
+        console.error(error);
+        alert('❌ Error submitting form.');
+    }
+}
+
+
+    </script>
+</body>
+</html>

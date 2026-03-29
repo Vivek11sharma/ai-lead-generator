@@ -1,0 +1,188 @@
+body {
+  font-family: 'Inter', sans-serif;
+  background: #f1f8f5;
+  margin: 0;
+  padding: 0;
+  color: #1a1a1a;
+}
+
+.main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 15px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.logo .icon {
+  font-size: 30px;
+}
+
+h1 {
+  color: #157f52;
+  margin: 0;
+}
+
+p {
+  color: #555;
+}
+
+.form-container {
+  background: #fff;
+  border-radius: 20px;
+  padding: 25px 30px;
+  max-width: 650px;
+  width: 100%;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+/* Steps Progress Bar */
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+  position: relative;
+}
+
+.step {
+  text-align: center;
+  position: relative;
+  flex: 1;
+}
+
+.step span {
+  width: 30px;
+  height: 30px;
+  background: #d3d3d3;
+  color: white;
+  border-radius: 50%;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+}
+
+.step.active span {
+  background: #157f52;
+}
+
+.step p {
+  font-size: 13px;
+  margin-top: 5px;
+  color: #777;
+}
+
+.line {
+  flex: 1;
+  height: 2px;
+  background: #d3d3d3;
+}
+
+.step.active + .line {
+  background: #157f52;
+}
+
+/* Form Step */
+.form-step {
+  display: none;
+}
+
+.form-step.active {
+  display: block;
+}
+
+label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+select, input[type="text"], textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 15px;
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+  border-top: 1px solid #eee;
+  padding-top: 20px;
+}
+
+
+button {
+  border: none;
+  background: #157f52;
+  color: white;
+  padding: 10px 25px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #0f6240;
+}
+
+button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+.grid-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+
+.option {
+  background: #f8f9f8;
+  color: #222;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  transition: all 0.3s ease;
+}
+
+
+.option:hover, .option.selected {
+  border-color: #157f52;
+  background: #e8f6ef;
+}
+
+/* Slider */
+.slider-container {
+  margin-top: 20px;
+}
+
+.slider {
+  width: 100%;
+}
+
+.hidden {
+  display: none;
+}
+
+
+

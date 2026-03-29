@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generated Leads</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f8fafc; }
+    h1 { color: #333; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #6366f1; color: white; }
+    tr:nth-child(even) { background: #f2f2f2; }
+    .btn { background: #6366f1; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; margin-top: 20px; }
+    .btn:hover { background: #4f46e5; }
+  </style>
+</head>
+<body>
+  <h1>🧠 AI Generated Leads</h1>
+  <p>Here are your generated leads:</p>
+
+  <div id="tableContainer">Loading...</div>
+
+  <button class="btn" onclick="window.location.href='/'">← Back to Form</button>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const data = sessionStorage.getItem("generatedLeads");
+      if (!data) {
+        document.getElementById("tableContainer").innerHTML = "<p>No leads found. Please generate again.</p>";
+        return;
+      }
+
+      const leads = JSON.parse(data);
+      if (!leads.length) {
+        document.getElementById("tableContainer").innerHTML = "<p>No valid leads found.</p>";
+        return;
+      }
+
+      const table = document.createElement("table");
+      const headers = Object.keys(leads[0]);
+
+      // Header row
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      headers.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h.replace(/_/g, " ").toUpperCase();
+        headerRow.appendChild(th);
+      });
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      // Body rows
+      const tbody = document.createElement("tbody");
+      leads.forEach(row => {
+        const tr = document.createElement("tr");
+        headers.forEach(h => {
+          const td = document.createElement("td");
+          td.textContent = row[h] || "";
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+
+      document.getElementById("tableContainer").innerHTML = "";
+      document.getElementById("tableContainer").appendChild(table);
+    });
+  </script>
+</body>
+</html>
